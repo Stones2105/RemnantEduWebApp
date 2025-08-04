@@ -52,7 +52,8 @@ class AdminPanel:
                 # Create daily application counts
                 dates = [datetime.fromisoformat(app['submission_date']).date() for app in apps]
                 df = pd.DataFrame({'date': dates})
-                daily_counts = df.groupby('date').size().reset_index(name='count')
+                daily_counts = df.groupby('date').size().reset_index()
+                daily_counts.columns = ['date', 'count']
                 
                 fig = px.line(daily_counts, x='date', y='count', title="Applications per Day (Last 30 Days)")
                 st.plotly_chart(fig, use_container_width=True)
@@ -640,10 +641,16 @@ class AdminPanel:
                                             value=current_settings.get('company_email', ''))
                 company_phone = st.text_input("Company Phone", 
                                             value=current_settings.get('company_phone', ''))
+                whatsapp_number = st.text_input("WhatsApp Number", 
+                                              value=current_settings.get('whatsapp_number', ''))
             
             with col2:
                 company_address = st.text_area("Company Address", 
                                              value=current_settings.get('company_address', ''))
+                office_hours = st.text_input("Office Hours", 
+                                           value=current_settings.get('office_hours', 'Mon-Fri 9AM-6PM'))
+                website_url = st.text_input("Website URL", 
+                                          value=current_settings.get('website_url', ''))
             
             if st.form_submit_button("Update Content Settings"):
                 settings_to_update = {
@@ -651,7 +658,10 @@ class AdminPanel:
                     'vision_statement': vision,
                     'company_email': company_email,
                     'company_phone': company_phone,
-                    'company_address': company_address
+                    'company_address': company_address,
+                    'whatsapp_number': whatsapp_number,
+                    'office_hours': office_hours,
+                    'website_url': website_url
                 }
                 
                 success_count = 0
