@@ -57,7 +57,9 @@ class AuthManager:
                 security_question, security_answer_hash, datetime.now()
             ))
             
-            return success
+            if success:
+                return {'admin_id': admin_id, 'referral_id': referral_id}
+            return None
             
         except Exception as e:
             print(f"Error creating owner account: {e}")
