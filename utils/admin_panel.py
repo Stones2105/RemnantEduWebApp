@@ -104,7 +104,7 @@ class AdminPanel:
         app_handler = ApplicationHandler(self.db)
         
         # Filters and search
-        col1, col2, col3, col4 = st.columns(4)
+        col1, col2, col3, col4, col5 = st.columns(5)
         
         with col1:
             status_filter = st.selectbox("Filter by Status", [
@@ -112,22 +112,33 @@ class AdminPanel:
             ])
         
         with col2:
-            search_term = st.text_input("Search Applications", placeholder="Name, email, or ID...")
+            # Get all unique countries from applications
+            all_countries = app_handler.get_all_countries()
+            country_options = ["All Countries"] + all_countries
+            country_filter = st.selectbox("Filter by Country", country_options)
         
         with col3:
+            search_term = st.text_input("Search", placeholder="Name, email, ID...")
+        
+        with col4:
             if st.button("🔄 Refresh", use_container_width=True):
                 st.rerun()
         
-        with col4:
+        with col5:
             if st.button("📊 Statistics", use_container_width=True):
                 self.show_application_statistics()
                 return
         
-        # Get applications
+        # Get applications based on filters
         if search_term:
             applications = app_handler.search_applications(search_term)
+        elif status_filter != "All" and country_filter != "All Countries":
+            # Filter by both status and country
+            applications = app_handler.get_applications_by_status_and_country(status_filter, country_filter)
         elif status_filter != "All":
             applications = app_handler.get_applications_by_status(status_filter)
+        elif country_filter != "All Countries":
+            applications = app_handler.get_applications_by_country(country_filter)
         else:
             applications = app_handler.get_all_applications()
         

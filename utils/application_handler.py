@@ -70,6 +70,25 @@ class ApplicationHandler:
         query = 'SELECT * FROM applications WHERE country = ? ORDER BY submission_date DESC'
         return self.db.execute_query(query, (country,), fetch=True)
     
+    def get_all_countries(self):
+        """Get all unique countries from applications"""
+        try:
+            query = 'SELECT DISTINCT country FROM applications WHERE country IS NOT NULL ORDER BY country'
+            result = self.db.execute_query(query, fetch=True)
+            return [row['country'] for row in result] if result else []
+        except Exception as e:
+            print(f"Error getting countries: {e}")
+            return []
+    
+    def get_applications_by_status_and_country(self, status, country):
+        """Get applications filtered by both status and country"""
+        try:
+            query = 'SELECT * FROM applications WHERE status = ? AND country = ? ORDER BY submission_date DESC'
+            return self.db.execute_query(query, (status, country), fetch=True)
+        except Exception as e:
+            print(f"Error getting applications by status and country: {e}")
+            return []
+    
     def get_applications_by_course(self, course):
         """Get applications filtered by course"""
         query = 'SELECT * FROM applications WHERE course = ? ORDER BY submission_date DESC'

@@ -21,6 +21,18 @@ class AuthManager:
             print(f"Error checking owner existence: {e}")
             return False
     
+    def get_owner_count(self):
+        """Get the number of existing owners"""
+        try:
+            existing_owners = self.db.execute_query(
+                'SELECT COUNT(*) as count FROM admins WHERE role = "owner"', 
+                fetch=True
+            )
+            return existing_owners[0]['count'] if existing_owners else 0
+        except Exception as e:
+            print(f"Error getting owner count: {e}")
+            return 0
+    
     def generate_admin_id(self):
         """Generate unique admin ID"""
         return f"ADM{datetime.now().strftime('%Y%m')}{str(uuid.uuid4())[:6].upper()}"
