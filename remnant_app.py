@@ -414,7 +414,8 @@ def show_admin_login():
     
     # Check if owner exists
     if not auth_manager.owner_exists():
-        st.warning("No owner account found. Please create an owner account first.")
+        st.warning("🚀 **Welcome to Remnant Scholars!** No owner account found.")
+        st.info("👇 Please create the main owner account below to get started:")
         show_create_owner_form()
         return
     
@@ -472,8 +473,12 @@ def show_create_owner_form():
             elif len(owner_password) < 8:
                 st.error("Password must be at least 8 characters long.")
             else:
-                if auth_manager.create_owner_account(owner_name, owner_email, owner_password, security_question, security_answer):
-                    st.success("Owner account created successfully! You can now login.")
+                result = auth_manager.create_owner_account(owner_name, owner_email, owner_password, security_question, security_answer)
+                if result:
+                    st.success("Owner account created successfully!")
+                    st.info(f"**Your Admin ID:** {result['admin_id']}")
+                    st.info(f"**Your Referral ID:** {result['referral_id']}")
+                    st.warning("⚠️ **Important:** Please save these credentials safely. Use your Admin ID to login.")
                 else:
                     st.error("Error creating owner account. Owner may already exist.")
 
