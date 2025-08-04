@@ -419,10 +419,12 @@ def show_admin_login():
         show_create_owner_form()
         return
     
-    # Create tabs for login and password recovery
-    tab1, tab2, tab3 = st.tabs(["Login", "Password Recovery", "Create Owner"])
+    # Create tabs for login and password recovery (no create owner tab since owner exists)
+    tab1, tab2 = st.tabs(["Login", "Password Recovery"])
     
     with tab1:
+        st.info("💡 **Note:** Only the owner can create additional admin accounts from the admin panel.")
+        
         with st.form("admin_login"):
             admin_id = st.text_input("Admin ID", placeholder="Enter your admin ID")
             password = st.text_input("Password", type="password", placeholder="Enter your password")
@@ -444,9 +446,6 @@ def show_admin_login():
     
     with tab2:
         show_password_recovery()
-    
-    with tab3:
-        show_create_owner_form()
 
 def show_create_owner_form():
     st.subheader("Create Owner Account")
