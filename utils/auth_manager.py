@@ -9,6 +9,18 @@ class AuthManager:
     def __init__(self, db_manager):
         self.db = db_manager
     
+    def owner_exists(self):
+        """Check if owner account exists"""
+        try:
+            existing_owner = self.db.execute_query(
+                'SELECT * FROM admins WHERE role = "owner"', 
+                fetch=True
+            )
+            return len(existing_owner) > 0 if existing_owner else False
+        except Exception as e:
+            print(f"Error checking owner existence: {e}")
+            return False
+    
     def generate_admin_id(self):
         """Generate unique admin ID"""
         return f"ADM{datetime.now().strftime('%Y%m')}{str(uuid.uuid4())[:6].upper()}"

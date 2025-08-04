@@ -412,22 +412,21 @@ def show_contact_page():
 def show_admin_login():
     st.title("🔐 Admin Login")
     
+    # Check if owner exists
+    if not auth_manager.owner_exists():
+        st.warning("No owner account found. Please create an owner account first.")
+        show_create_owner_form()
+        return
+    
     # Create tabs for login and password recovery
-    tab1, tab2 = st.tabs(["Login", "Password Recovery"])
+    tab1, tab2, tab3 = st.tabs(["Login", "Password Recovery", "Create Owner"])
     
     with tab1:
         with st.form("admin_login"):
             admin_id = st.text_input("Admin ID", placeholder="Enter your admin ID")
             password = st.text_input("Password", type="password", placeholder="Enter your password")
             
-            col1, col2 = st.columns(2)
-            with col1:
-                login_button = st.form_submit_button("Login", type="primary")
-            with col2:
-                if st.form_submit_button("Create Owner Account"):
-                    show_create_owner_form()
-            
-            if login_button:
+            if st.form_submit_button("Login", type="primary"):
                 if admin_id and password:
                     user = auth_manager.authenticate_admin(admin_id, password)
                     if user:
@@ -444,6 +443,9 @@ def show_admin_login():
     
     with tab2:
         show_password_recovery()
+    
+    with tab3:
+        show_create_owner_form()
 
 def show_create_owner_form():
     st.subheader("Create Owner Account")
