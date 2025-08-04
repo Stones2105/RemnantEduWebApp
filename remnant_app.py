@@ -15,7 +15,7 @@ from utils.content_manager import ContentManager
 # Configure page
 st.set_page_config(
     page_title="Remnant Scholars Educational Consultancy",
-    page_icon="🎓",
+    page_icon="🏛️",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -359,22 +359,35 @@ def show_contact_page():
     st.title("📞 Contact Us")
     st.markdown("Get in touch with our expert consultants for personalized guidance.")
     
+    # Get contact details from database
+    content_settings = content_manager.get_content_settings()
+    
     col1, col2 = st.columns(2)
     
     with col1:
         st.subheader("Contact Information")
-        st.markdown("""
-        **📧 Email:** info@remnantscholars.com
         
-        **📱 Phone:** +91-9876543210
+        email = content_settings.get('company_email', 'info@remnantscholars.com')
+        phone = content_settings.get('company_phone', '+91-9876543210')
+        whatsapp = content_settings.get('whatsapp_number', phone)
+        office_hours = content_settings.get('office_hours', 'Mon-Fri 9AM-6PM')
+        address = content_settings.get('company_address', 'Our Office Address')
+        website = content_settings.get('website_url', '')
         
-        **💬 WhatsApp:** +91-9876543210
+        st.markdown(f"""
+        **📧 Email:** {email}
         
-        **🏢 Office Hours:**
-        Monday - Friday: 9:00 AM - 6:00 PM
-        Saturday: 10:00 AM - 4:00 PM
-        Sunday: Closed
+        **📱 Phone:** {phone}
+        
+        **💬 WhatsApp:** {whatsapp}
+        
+        **🏢 Office Hours:** {office_hours}
+        
+        **📍 Address:** {address}
         """)
+        
+        if website:
+            st.markdown(f"**🌐 Website:** {website}")
         
         st.subheader("Follow Us")
         st.markdown("""
@@ -412,22 +425,13 @@ def show_contact_page():
 def show_admin_login():
     st.title("🔐 Admin Login")
     
-    # Check if owner exists
-    if not auth_manager.owner_exists():
-        st.warning("🚀 **Welcome to Remnant Scholars!** No owner account found.")
-        st.info("👇 Please create the main owner account below to get started:")
-        show_create_owner_form()
-        return
-    
-    # Create tabs for login and password recovery (no create owner tab since owner exists)
-    tab1, tab2 = st.tabs(["Login", "Password Recovery"])
+    # Create tabs for login, password recovery, and create owner
+    tab1, tab2, tab3 = st.tabs(["Login", "Password Recovery", "Create Owner"])
     
     with tab1:
-        st.info("💡 **Note:** Only the owner can create additional admin accounts from the admin panel.")
-        
         with st.form("admin_login"):
-            admin_id = st.text_input("Admin ID", placeholder="Enter your admin ID")
-            password = st.text_input("Password", type="password", placeholder="Enter your password")
+            admin_id = st.text_input("Admin ID", placeholder="Enter your admin ID", value="")
+            password = st.text_input("Password", type="password", placeholder="Enter your password", value="")
             
             if st.form_submit_button("Login", type="primary"):
                 if admin_id and password:
@@ -446,6 +450,9 @@ def show_admin_login():
     
     with tab2:
         show_password_recovery()
+    
+    with tab3:
+        show_create_owner_form()
 
 def show_create_owner_form():
     st.subheader("Create Owner Account")
@@ -479,7 +486,7 @@ def show_create_owner_form():
                     st.info(f"**Your Referral ID:** {result['referral_id']}")
                     st.warning("⚠️ **Important:** Please save these credentials safely. Use your Admin ID to login.")
                 else:
-                    st.error("Error creating owner account. Owner may already exist.")
+                    st.error("Error creating owner account. Email may already be in use.")
 
 def show_password_recovery():
     st.subheader("Password Recovery")

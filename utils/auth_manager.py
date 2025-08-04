@@ -30,16 +30,17 @@ class AuthManager:
         return f"REF{str(uuid.uuid4())[:8].upper()}"
     
     def create_owner_account(self, name, email, password, security_question, security_answer):
-        """Create the main owner account"""
+        """Create an owner account (multiple owners allowed)"""
         try:
-            # Check if owner already exists
-            existing_owner = self.db.execute_query(
-                'SELECT * FROM admins WHERE role = "owner"', 
+            # Check if email already exists
+            existing_email = self.db.execute_query(
+                'SELECT * FROM admins WHERE email = ?', 
+                (email,),
                 fetch=True
             )
             
-            if existing_owner:
-                return False  # Owner already exists
+            if existing_email:
+                return None  # Email already exists
             
             admin_id = self.generate_admin_id()
             referral_id = self.generate_referral_id()
