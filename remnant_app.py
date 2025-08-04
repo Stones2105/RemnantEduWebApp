@@ -60,7 +60,14 @@ def main():
 def show_public_pages(content_settings):
     # Sidebar navigation for public pages
     with st.sidebar:
-        st.image("https://via.placeholder.com/200x100/1f77b4/ffffff?text=Remnant+Scholars", width=200)
+        # Notification panel
+        st.markdown("### 📢 Notifications")
+        with st.container():
+            st.info("🎓 New admissions open for 2025 batch!")
+            st.success("✅ Fast visa processing available")
+            st.warning("📅 Application deadline: March 31, 2025")
+        
+        st.markdown("---")
         
         page = st.selectbox("Navigate", [
             "🏠 Home",
@@ -425,8 +432,17 @@ def show_contact_page():
 def show_admin_login():
     st.title("🔐 Admin Login")
     
-    # Create tabs for login, password recovery, and create owner
-    tab1, tab2, tab3 = st.tabs(["Login", "Password Recovery", "Create Owner"])
+    # Check how many owners exist
+    existing_owners = auth_manager.get_owner_count()
+    
+    # Create tabs based on owner count
+    if existing_owners >= 2:
+        # Hide create owner tab if 2 or more owners exist
+        tab1, tab2 = st.tabs(["Login", "Password Recovery"])
+        show_owner_tab = False
+    else:
+        tab1, tab2, tab3 = st.tabs(["Login", "Password Recovery", "Create Owner"])
+        show_owner_tab = True
     
     with tab1:
         with st.form("admin_login"):
@@ -451,8 +467,9 @@ def show_admin_login():
     with tab2:
         show_password_recovery()
     
-    with tab3:
-        show_create_owner_form()
+    if show_owner_tab:
+        with tab3:
+            show_create_owner_form()
 
 def show_create_owner_form():
     st.subheader("Create Owner Account")
